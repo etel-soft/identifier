@@ -1,0 +1,38 @@
+{
+    "name": "etel/identifier",
+    "type": "library",
+    "homepage": "https://github.com/etel-soft/identifier",
+    "description": "Represents contracts and infrastructure for identifiers.",
+    "keywords": ["identifier", "identifiable", "uuid", "guid"],
+    "license": "MIT",
+    "minimum-stability": "stable",
+    "authors": [
+        {
+            "name": "Mykola Zyk",
+            "email": "mykola@etel.dev"
+        }
+    ],
+    "require": {
+        "php": "^8.4",
+        "etel/comparable": "^2.0"
+    },
+    "suggest": {
+        "symfony/uid": "Required to implement UuidIdentifier."
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.94",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^13.0",
+        "symfony/uid": "^7.0|^8.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Etel\\Identifier\\": "src"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Etel\\IdentifierTests\\": "tests"
+        }
+    }
+}
