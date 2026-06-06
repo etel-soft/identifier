@@ -21,6 +21,7 @@ abstract class AbstractUuidIdentifierTraitTest extends UnitTestCase
     public function testStringPropertyIsNonEmpty(): void
     {
         $this->assertNotEmpty($this->newInstance()->string);
+        $this->assertNotEmpty($this->newPrefixedInstance()->string);
     }
 
     #[Test]
@@ -30,6 +31,10 @@ abstract class AbstractUuidIdentifierTraitTest extends UnitTestCase
         $instance = $this->newInstance();
 
         $this->assertTrue($instance->isEqualTo(other: $this->fromString(string: $instance->string)));
+
+        $instance = $this->newPrefixedInstance();
+
+        $this->assertTrue($instance->isEqualTo(other: $this->prefixedFromString(string: $instance->string)));
     }
 
     #[Test]
@@ -42,12 +47,30 @@ abstract class AbstractUuidIdentifierTraitTest extends UnitTestCase
     }
 
     #[Test]
+    #[TestDox('fromString() throws for invalid format for prefixed version')]
+    public function testFromStringThrowsOnInvalidFormatPrefixed(): void
+    {
+        $this->expectException(IdentifierInvalid::class);
+
+        $this->fromString(string: $this->prefixedInvalidFormatString());
+    }
+
+    #[Test]
     #[TestDox('fromString() throws for wrong UUID version')]
     public function testFromStringThrowsOnWrongVersion(): void
     {
         $this->expectException(IdentifierInvalid::class);
 
         $this->fromString(string: $this->wrongVersionString());
+    }
+
+    #[Test]
+    #[TestDox('fromString() throws for wrong UUID version for prefixed version')]
+    public function testFromStringThrowsOnWrongVersionPrefixed(): void
+    {
+        $this->expectException(IdentifierInvalid::class);
+
+        $this->prefixedFromString(string: $this->prefixedWrongVersionString());
     }
 
     #[Test]
@@ -58,10 +81,33 @@ abstract class AbstractUuidIdentifierTraitTest extends UnitTestCase
     }
 
     #[Test]
+    #[TestDox('tryFromString() returns instance for valid string for prefixed version')]
+    public function testTryFromStringReturnsInstancePrefixed(): void
+    {
+        $this->assertNotNull($this->prefixedTryFromString(string: $this->prefixedValidString()));
+    }
+
+    #[Test]
     #[TestDox('tryFromString() returns null for invalid string')]
     public function testTryFromStringReturnsNull(): void
     {
         $this->assertNull($this->tryFromString(string: $this->invalidFormatString()));
+    }
+
+    #[Test]
+    #[TestDox('tryFromString() returns null for invalid string for prefixed version')]
+    public function testTryFromStringReturnsNullPrefixed(): void
+    {
+        $this->assertNull($this->prefixedTryFromString(string: $this->prefixedInvalidFormatString()));
+    }
+
+    #[Test]
+    #[TestDox('fromString() throws when string does not start with PREFIX')]
+    public function testFromStringThrowsOnWrongPrefix(): void
+    {
+        $this->expectException(IdentifierInvalid::class);
+
+        $this->prefixedFromString(string: $this->prefixedWrongString());
     }
 
     #[Test]
@@ -74,10 +120,26 @@ abstract class AbstractUuidIdentifierTraitTest extends UnitTestCase
     }
 
     #[Test]
+    #[TestDox('isEqualTo() returns true for same UUID value and type for prefixed version')]
+    public function testIsEqualToTrueForSameValuePrefixed(): void
+    {
+        $instance = $this->newPrefixedInstance();
+
+        $this->assertTrue($instance->isEqualTo(other: $instance));
+    }
+
+    #[Test]
     #[TestDox('isEqualTo() returns false for different UUID value')]
     public function testIsEqualToFalseForDifferentValue(): void
     {
         $this->assertFalse($this->newInstance()->isEqualTo(other: $this->newInstance()));
+    }
+
+    #[Test]
+    #[TestDox('isEqualTo() returns false for different UUID value for prefixed version')]
+    public function testIsEqualToFalseForDifferentValuePrefixed(): void
+    {
+        $this->assertFalse($this->newPrefixedInstance()->isEqualTo(other: $this->newPrefixedInstance()));
     }
 
     #[Test]
@@ -89,13 +151,27 @@ abstract class AbstractUuidIdentifierTraitTest extends UnitTestCase
 
     abstract protected function newInstance(): UuidIdentifier;
 
+    abstract protected function newPrefixedInstance(): UuidIdentifier;
+
     abstract protected function fromString(string $string): UuidIdentifier;
+
+    abstract protected function prefixedFromString(string $string): UuidIdentifier;
 
     abstract protected function tryFromString(string $string): ?UuidIdentifier;
 
+    abstract protected function prefixedTryFromString(string $string): ?UuidIdentifier;
+
     abstract protected function validString(): string;
+
+    abstract protected function prefixedValidString(): string;
 
     abstract protected function invalidFormatString(): string;
 
+    abstract protected function prefixedInvalidFormatString(): string;
+
     abstract protected function wrongVersionString(): string;
+
+    abstract protected function prefixedWrongVersionString(): string;
+
+    abstract protected function prefixedWrongString(): string;
 }
